@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Fraud Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn {
+            background-color: #007bff;
+            color: #fff;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fraud Detection</h1>
+        <form id="transactionForm" onsubmit="return validateForm(event)">
+            <div class="form-group">
+                <label for="cvv">CVV</label>
+                <input type="number" id="cvv" name="cvv" placeholder="Enter CVV" required>
+            </div>
+            <div class="form-group">
+                <label for="num_cards_issued">Number of Cards Issued</label>
+                <input type="number" id="num_cards_issued" name="num_cards_issued" placeholder="Enter number of cards issued" required>
+            </div>
+            <div class="form-group">
+                <label for="credit_limit">Credit Limit</label>
+                <input type="number" id="credit_limit" name="credit_limit" placeholder="Enter credit limit" required>
+            </div>
+            <div class="form-group">
+                <label for="year_pin_last_changed">Year PIN Last Changed</label>
+                <input type="number" id="year_pin_last_changed" name="year_pin_last_changed" placeholder="Enter year PIN was last changed" required>
+            </div>
+            <div class="form-group">
+                <label for="card_brand">Card Brand (1 for Visa, 0 for others)</label>
+                <input type="number" id="card_brand_Visa" name="card_brand_Visa" placeholder="Enter 1 for Visa, 0 otherwise" required>
+            </div>
+            <div class="form-group">
+                <label for="card_type">Card Type (1 for Debit, 0 for others)</label>
+                <input type="number" id="card_type_Debit" name="card_type_Debit" placeholder="Enter 1 for Debit, 0 otherwise" required>
+            </div>
+            <div class="form-group">
+                <label for="has_chip">Has Chip (1 for Yes, 0 for No)</label>
+                <input type="number" id="has_chip_YES" name="has_chip_YES" placeholder="Enter 1 for Yes, 0 for No" required>
+            </div>
+            <button type="submit" class="btn">Check Fraud</button>
+        </form>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function validateForm(event) {
+            event.preventDefault(); // Prevent form refresh
+
+            // Collect form data
+            const data = {
+                cvv: parseInt(document.getElementById('cvv').value),
+                num_cards_issued: parseInt(document.getElementById('num_cards_issued').value),
+                credit_limit: parseFloat(document.getElementById('credit_limit').value),
+                year_pin_last_changed: parseInt(document.getElementById('year_pin_last_changed').value),
+                card_brand_Discover: 0,
+                card_brand_Mastercard: 0,
+                card_brand_Visa: parseInt(document.getElementById('card_brand_Visa').value),
+                card_type_Debit: parseInt(document.getElementById('card_type_Debit').value),
+                card_type_Debit_Prepaid: 0,
+                has_chip_YES: parseInt(document.getElementById('has_chip_YES').value)
+            };
+
+            // Call the backend API
+            checkFraud(data);
+        }
+
+        async function checkFraud(data) {
+            const resultDiv = document.getElementById('result');
+
+            try {
+                const response = await fetch('http://localhost:5000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    resultDiv.textContent = `Prediction: ${result.prediction}`;
+                    resultDiv.style.color = result.prediction === 'Fraudulent' ? 'red' : 'green';
+                } else {
+                    resultDiv.textContent = `Error: ${result.error}`;
+                    resultDiv.style.color = 'orange';
+                }
+            } catch (error) {
+                resultDiv.textContent = 'Error connecting to the server. Please try again.';
+                resultDiv.style.color = 'orange';
+            }
+        }
+    </script>
+</body>
+</html>

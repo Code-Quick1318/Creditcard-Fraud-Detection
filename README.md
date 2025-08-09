@@ -1,2 +1,1 @@
-# Creditcard-Fraud-Detection
-Detects credit card fraud
+# CREDIT-CARD-FRAUD-DETECTION-1
